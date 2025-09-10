@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>JoyPay — Enter 6‑digit passcode</title>
+  <style>
+    :root{
+      --bg:#0c0f12;
+      --panel:#13181d;
+      --accent:#f5c400; /* tactical yellow */
+      --ok:#29d17f;
+      --err:#ff4d4f;
+      --muted:#6b7785;
+      --text:#e9eef5;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; background:linear-gradient(135deg,#0b0e12,#0f141b 40%,#0b0e12);
+      color:var(--text); font-family:Inter,system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+      display:grid; place-items:center;
+    }
+    .card{
+      width:min(440px,92vw); background:var(--panel); border:1px solid #1e2630;
+      border-radius:16px; padding:22px 18px 18px; box-shadow:0 12px 40px rgba(0,0,0,.35);
+    }
+    .brand{
+      display:flex; align-items:center; gap:10px; margin-bottom:6px;
+    }
+    .logo{
+      width:28px; height:28px; border-radius:6px; background:var(--accent);
+      box-shadow:0 0 0 3px rgba(245,196,0,.12), inset 0 0 14px rgba(0,0,0,.25);
+    }
+    .brand h1{font-size:16px; letter-spacing:.2px; margin:0}
+    .subtitle{color:var(--muted); font-size:13px; margin:2px 0 14px}
+    .dots{
+      display:flex; justify-content:center; gap:12px; margin:14px 0 18px;
+    }
+    .dot{
+      width:16px; height:16px; border-radius:50%;
+      border:2px solid #2a3440; background:transparent; transition:.18s ease;
+    }
+    .dot.filled{background:#cfd8e3; border-color:#cfd8e3}
+    .dot.ok{background:var(--ok); border-color:var(--ok)}
+    .dot.err{background:var(--err); border-color:var(--err)}
+    .status{
+      min-height:20px; text-align:center; font-size:13px; margin-bottom:8px;
+      color:var(--muted);
+    }
+    .status.ok{color:var(--ok)}
+    .status.err{color:var(--err)}
+    .keypad{
+      display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:10px;
+    }
+    button.key{
+      padding:16px 0; font-size:20px; border-radius:12px; border:1px solid #233042;
+      background:#10161d; color:#dbe5f2; cursor:pointer; transition:.14s ease;
+      user-select:none;
+    }
+    button.key:active{transform:translateY(1px)}
+    .wide{grid-column:span 2}
+    .accent{background:linear-gradient(180deg,#1a1f27,#12161c); border-color:#3a4658; color:#f8f9fb}
+    .accent:hover{border-color:#495872}
+    .danger{background:#1a1214; border-color:#3a2024; color:#ffb7ba}
+    .row{
+      display:grid; grid-template-columns:1fr auto; gap:10px; align-items:center; margin-top:8px;
+    }
+    .help{font-size:12px; color:#7c8a99}
+    .footer{
+      margin-top:14px; display:flex; justify-content:center; gap:10px; color:#677689; font-size:12px;
+    }
+    .hidden{display:none}
+    .glow{box-shadow:0 0 0 2px rgba(245,196,0,.15), 0 0 24px rgba(245,196,0,.08)}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="brand">
+      <div class="logo"></div>
+      <h1>JoyPay</h1>
+    </div>
+    <div class="subtitle">Enter 6‑digit passcode to continue</div>
+
+    <div id="dots" class="dots" aria-label="passcode progress">
+      <div class="dot" aria-hidden="true"></div>
+      <div class="dot" aria-hidden="true"></div>
+      <div class="dot" aria-hidden="true"></div>
+      <div class="dot" aria-hidden="true"></div>
+      <div class="dot" aria-hidden="true"></div>
+      <div class="dot" aria-hidden="true"></div>
+    </div>
+
+    <div id="status" class="status">For demo: my passcode.</div>
+
+    <div class="keypad" role="group" aria-label="numeric keypad">
+      <!-- Row 1 -->
+      <button class="key" data-key="1">1</button>
+      <button class="key" data-key="2">2</button>
+      <button class="key" data-key="3">3</button>
+      <!-- Row 2 -->
+      <button class="key" data-key="4">4</button>
+      <button class="key" data-key="5">5</button>
+      <button class="key" data-key="6">6</button>
+      <!-- Row 3 -->
+      <button class="key" data-key="7">7</button>
+      <button class="key" data-key="8">8</button>
+      <button class="key" data-key="9">9</button>
+      <!-- Row 4 -->
+      <button class="key danger wide" data-action="clear">Clear</button>
+      <button class="key" data-key="0">0</button>
+      <button class="key accent" data-action="del">⌫</button>
+    </div>
+
+    <div class="row">
+      <div class="help">Tip: You can also type numbers on your keyboard.</div>
+      <button id="submit" class="key accent">Submit</button>
+    </div>
+
+    <div class="footer">
+      <span>Transmissions protected</span> • <span>v0.1 mock</span>
+    </div>
+  </div>
+
+  <script>
+  (function(){
+    const DEMO_CODE = "030303";
+    const dots = Array.from(document.querySelectorAll('.dot'));
+    const status = document.getElementById('status');
+    const submit = document.getElementById('submit');
+    let buf = [];
+
+    function render(){
+      dots.forEach((d, i) => {
+        d.className = 'dot';
+        if (i < buf.length) d.classList.add('filled');
+      });
+      if (buf.length === 0) {
+        setStatus('For demo: my passcode.', '');
+      }
+    }
+
+    function pulseDots(cls){
+      dots.forEach(d => {
+        d.className = 'dot ' + cls;
+      });
+      setTimeout(render, 420);
+    }
+
+    function setStatus(msg, type){
+      status.className = 'status' + (type ? ' ' + type : '');
+      status.textContent = msg;
+    }
+
+    function addDigit(n){
+      if (buf.length >= 6) return;
+      buf.push(n);
+      render();
+      if (buf.length === 6) validate();
+    }
+
+    function delDigit(){
+      buf.pop();
+      render();
+    }
+
+    function clearAll(){
+      buf = [];
+      render();
+    }
+
+    function validate(){
+      const code = buf.join('');
+      if (code === DEMO_CODE){
+        setStatus('Access granted — welcome.', 'ok');
+        pulseDots('ok');
+        document.querySelector('.card').classList.add('glow');
+        setTimeout(() => {
+          window.location.href = "home-850119e9-2c01-4dd7-8162-94ae680787f8.html";
+        }, 600);
+      } else {
+        setStatus('Access denied — incorrect passcode.', 'err');
+        pulseDots('err');
+        clearAll();
+      }
+    }
+
+    document.addEventListener('click', (e) => {
+      const k = e.target.closest('.key');
+      if (!k) return;
+      const n = k.dataset.key;
+      const action = k.dataset.action;
+      if (n) addDigit(n);
+      else if (action === 'del') delDigit();
+      else if (action === 'clear') clearAll();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key >= '0' && e.key <= '9') addDigit(e.key);
+      else if (e.key === 'Backspace') delDigit();
+      else if (e.key === 'Enter' && buf.length === 6) validate();
+      else if (e.key === 'Escape') clearAll();
+    });
+
+    submit.addEventListener('click', () => {
+      if (buf.length === 6) validate();
+      else setStatus('Enter all 6 digits.', '');
+    });
+
+    render();
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Link Card — JoyPay</title>
+  <style>
+    :root {
+      --bg: #0c0f12;
+      --panel: #13181d;
+      --accent: #f5c400;
+      --text: #e9eef5;
+      --muted: #7c8a99;
+      --ok: #29d17f;
+      --err: #ff4d4f;
+    }
+    body {
+      margin: 0;
+      font-family: Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 20px;
+    }
+    .card {
+      background: var(--panel);
+      border-radius: 16px;
+      padding: 24px;
+      max-width: 420px;
+      width: 100%;
+      box-shadow: 0 12px 40px rgba(0,0,0,.35);
+      border: 1px solid #1e2630;
+    }
+    h1 {
+      font-size: 20px;
+      margin-bottom: 12px;
+      color: var(--accent);
+    }
+    label {
+      display: block;
+      font-size: 14px;
+      margin: 12px 0 4px;
+      color: var(--muted);
+    }
+    input {
+      width: 100%;
+      padding: 10px;
+      font-size: 16px;
+      border-radius: 8px;
+      border: 1px solid #2a3440;
+      background: #10161d;
+      color: var(--text);
+    }
+    .row {
+      display: flex;
+      gap: 12px;
+    }
+    .row input {
+      flex: 1;
+    }
+    button {
+      margin-top: 20px;
+      width: 100%;
+      padding: 12px;
+      font-size: 16px;
+      border-radius: 10px;
+      background: #1a1f27;
+      color: var(--accent);
+      border: 1px solid #3a4658;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+    button:hover {
+      border-color: var(--accent);
+      background: #12161c;
+    }
+    .status {
+      margin-top: 16px;
+      font-size: 14px;
+      color: var(--ok);
+      text-align: center;
+      min-height: 20px;
+    }
+    .footer {
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Link Card to JoyPay</h1>
+
+    <label for="joyNum">Card Number</label>
+    <input type="text" id="joyNum" name="joyNum" placeholder="1234 5678 9012 3456" maxlength="19"/>
+
+    <label for="joyName">Name on Card</label>
+    <input type="text" id="joyName" name="joyName" placeholder="Ollie Founder"/>
+
+    <div class="row">
+      <div>
+        <label for="joyExp">Expiry</label>
+        <input type="text" id="joyExp" name="joyExp" placeholder="MM/YY" maxlength="5"/>
+      </div>
+      <div>
+        <label for="joyCode">CVV</label>
+        <input type="text" id="joyCode" name="joyCode" placeholder="123" maxlength="3"/>
+      </div>
+    </div>
+
+    <button onclick="linkCard()">Link Card</button>
+    <div id="status" class="status"></div>
+    <div class="footer">Transmissions protected • v0.1 mock</div>
+  </div>
+
+  <script>
+    function linkCard() {
+      const number = document.getElementById("joyNum").value.trim();
+      const name = document.getElementById("joyName").value.trim();
+      const expiry = document.getElementById("joyExp").value.trim();
+      const cvv = document.getElementById("joyCode").value.trim();
+      const status = document.getElementById("status");
+
+      if (!number || !name || !expiry || !cvv) {
+        status.textContent = "Please fill in all fields.";
+        status.style.color = "var(--err)";
+        return;
+      }
+
+      status.textContent = "Card linked to JoyPay. Transmission secured.";
+      status.style.color = "var(--ok)";
+    }
+  </script>
+</body>
+</html>

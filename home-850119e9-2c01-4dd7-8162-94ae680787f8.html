@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>JoyPay Dashboard</title>
+  <style>
+    :root {
+      --bg: #0c0f12;
+      --panel: #13181d;
+      --accent: #f5c400;
+      --text: #e9eef5;
+      --muted: #7c8a99;
+      --ok: #29d17f;
+      --err: #ff4d4f;
+    }
+    body {
+      margin: 0;
+      font-family: Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 20px;
+    }
+    .card {
+      background: var(--panel);
+      border-radius: 16px;
+      padding: 24px;
+      max-width: 420px;
+      width: 100%;
+      box-shadow: 0 12px 40px rgba(0,0,0,.35);
+      border: 1px solid #1e2630;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    h1 {
+      font-size: 20px;
+      margin: 0;
+      color: var(--accent);
+    }
+    .logout {
+      padding: 8px 12px;
+      font-size: 14px;
+      border-radius: 10px;
+      background: #10161d;
+      color: #dbe5f2;
+      border: 1px solid #2a3440;
+      cursor: pointer;
+      transition: .2s ease;
+    }
+    .logout:hover { border-color: #3b4a62; }
+    .balance {
+      font-size: 28px;
+      margin: 16px 0 20px;
+    }
+    .status {
+      font-size: 14px;
+      margin-bottom: 16px;
+      color: var(--muted);
+      min-height: 20px;
+    }
+    .buttons, .extras {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    button {
+      padding: 12px;
+      font-size: 16px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+    button[disabled] {
+      opacity: 0.5;
+      cursor: not-allowed;
+      filter: grayscale(0.2);
+    }
+    .use {
+      background: #1a1f27;
+      color: #f8f9fb;
+      border: 1px solid #3a4658;
+    }
+    .use:hover { border-color: #495872; }
+    .request {
+      background: #1a1214;
+      color: #ffb7ba;
+      border: 1px solid #3a2024;
+    }
+    .request:hover { border-color: #ff4d4f; }
+    .logoutGrid {
+      background: #10161d;
+      color: #dbe5f2;
+      border: 1px solid #2a3440;
+    }
+    .logoutGrid:hover { border-color: #3b4a62; }
+    .link {
+      background: #1a1f27;
+      color: var(--accent);
+      border: 1px solid #3a4658;
+    }
+    .link:hover {
+      border-color: var(--accent);
+      background: #12161c;
+    }
+    .shop {
+      margin: 20px 0;
+    }
+    .shop h2 {
+      font-size: 16px;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+    .item {
+      background: #10161d;
+      padding: 12px;
+      border-radius: 10px;
+      border-left: 4px solid var(--accent);
+      margin-bottom: 14px;
+    }
+    .item-title {
+      font-size: 15px;
+    }
+    .item-bio {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 4px 0 8px;
+    }
+    .transactions { margin-top: 10px; }
+    .tx {
+      background: #10161d;
+      border-left: 4px solid var(--accent);
+      padding: 10px 14px;
+      margin-bottom: 8px;
+      border-radius: 8px;
+      font-size: 14px;
+      color: var(--text);
+      box-shadow: 0 2px 8px rgba(0,0,0,.2);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .tx.positive { border-left-color: var(--ok); color: var(--ok); }
+    .tx.negative { border-left-color: var(--err); color: var(--err); }
+    .tx .time { color: var(--muted); font-size: 12px; }
+    footer {
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <h1>JoyPay Dashboard</h1>
+      <button class="logout" onclick="logout()">Logout</button>
+    </div>
+
+    <div class="balance" id="balance">Balance: £500.00</div>
+    <div class="status" id="status">Ready for transaction.</div>
+
+    <div class="buttons">
+      <button class="use" onclick="useFunds()">Use</button>
+      <button class="request" onclick="requestFunds()">Request Money</button>
+    </div>
+
+    <div class="extras">
+      <button id="linkBtn" class="link" onclick="linkCard()" disabled>Link Card (Premium)</button>
+      <button class="logoutGrid" onclick="logout()">Logout</button>
+    </div>
+
+    <div class="shop">
+      <h2>JoyPay Shop</h2>
+
+      <div class="item">
+        <div class="item-title">JoyPay Card — <strong>£74.99</strong></div>
+        <div class="item-bio">Use your JoyPay card to make contactless payments without the app!</div>
+        <button onclick="buyItem('JoyPay Card', 74.99)">Pre-order</button>
+      </div>
+
+      <div class="item">
+        <div class="item-title">JoyPay Premium — <strong>£0.50/minute</strong></div>
+        <div class="item-bio">Use this to access Link Card!</div>
+        <button onclick="buyPremium()">Buy Premium</button>
+      </div>
+
+      <div class="item">
+        <div class="item-title">Cool Stuff — <strong>£114.99</strong></div>
+        <div class="item-bio">Cool Stuff 😎, obviously.</div>
+        <button onclick="buyItem('Cool Stuff', 114.99)">Pre-order</button>
+      </div>
+    </div>
+
+    <div class="transactions" id="transactions"></div>
+
+    <footer>Request only applicable with £10 or less balance</footer>
+  </div>
+
+  <script>
+    let balance = 500;
+    let premiumActive = false;
+
+    const balanceDisplay = document.getElementById("balance");
+    const statusDisplay = document.getElementById("status");
+    const txContainer = document.getElementById("transactions");
+    const linkBtn = document.getElementById("linkBtn");
+
+    function updateDisplay() {
+      balanceDisplay.textContent = `Balance: £${balance.toFixed(2)}`;
+    }
+
+    function updateUI() {
+      updateDisplay();
+      linkBtn.disabled = !premiumActive;
+      linkBtn.textContent = premiumActive ? "Link Card" : "Link Card (Premium)";
+    }
+
+    function timestamp() {
+      const d = new Date();
+      return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function addTransaction(amount, label) {
+      const tx = document.createElement("div");
+      tx.className = "tx " + (amount > 0 ? "positive" : "negative");
+      const amountStr = (amount > 0 ? "+" : "−") + "£" + Math.abs(amount).toFixed(2);
+      tx.innerHTML = `
+        <span>${label ? label + " — " : ""}${amountStr}</span>
+        <span class="time">${timestamp()}</span>
+      `;
+      txContainer.prepend(tx);
+    }
+
+    function useFunds() {
+      if (balance >= 5) {
+        balance -= 5;
+        updateUI();
+        statusDisplay.textContent = "£5 deducted.";
+        statusDisplay.style.color = "var(--ok)";
+        addTransaction(-5, "Use");
+      } else {
+        statusDisplay.textContent = "Insufficient funds to deduct.";
+        statusDisplay.style.color = "var(--err)";
+      }
+    }
+
+    function requestFunds() {
+      if (balance <= 10) {
+        balance = 500;
+        updateUI();
+        statusDisplay.textContent = "Balance reset to £500.";
+        statusDisplay.style.color = "var(--ok)";
+        addTransaction(500, "Request");
+      } else {
+        statusDisplay.textContent = "Request denied — balance too high.";
+        statusDisplay.style.color = "var(--err)";
+      }
+    }
+
+    function buyItem(name, price) {
+      if (balance >= price) {
+        balance -= price;
+        updateUI();
+        statusDisplay.textContent = `${name} purchased for £${price.toFixed(2)}.`;
+        statusDisplay.style.color = "var(--ok)";
+        addTransaction(-price, name);
+      } else {
+        statusDisplay.textContent = `Insufficient funds to buy ${name}.`;
+        statusDisplay.style.color = "var(--err)";
+      }
+    }
+
+    function buyPremium() {
+      const price = 0.50; // per minute (simulated single minute activation)
+      if (balance >= price) {
+        balance -= price;
+        premiumActive = true;
+        updateUI();
+        statusDisplay.textContent = "JoyPay Premium activated. Redirecting to Link Card…";
+        statusDisplay.style.color = "var(--ok)";
+        addTransaction(-price, "JoyPay Premium");
+        setTimeout(() => {
+          window.location.href = "link-cardf0e02362-164a-4b50-872e-aa354013c7ff.html";
+        }, 600);
+      } else {
+        statusDisplay.textContent = "Insufficient funds to activate Premium.";
+        statusDisplay.style.color = "var(--err)";
+      }
+    }
+
+    function linkCard() {
+      if (!premiumActive) {
+        statusDisplay.textContent = "Link Card requires JoyPay Premium.";
+        statusDisplay.style.color = "var(--err)";
+        return;
+      }
+      statusDisplay.textContent = "Redirecting to card link page…";
+      statusDisplay.style.color = "var(--muted)";
+      setTimeout(() => {
+        window.location.href = "link-cardf0e02362-164a-4b50-872e-aa354013c7ff.html";
+      }, 300);
+    }
+
+    function logout() {
+      statusDisplay.textContent = "Logging out…";
+      statusDisplay.style.color = "var(--muted)";
+      setTimeout(() => {
+        window.location.href = "index.html";
+      }, 250);
+    }
+
+    updateUI();
+  </script>
+</body>
+</html>
